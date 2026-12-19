@@ -1017,8 +1017,8 @@ ${mode=="ipc"?`<label>ملاحظات (اختياري)</label><textarea id="u_cm"
 <div class="bar"><button id="u_go" onclick="doUp('${mode}','${id||""}')">رفع</button><button class="g" onclick="if(!upBusy)mClose()">إلغاء</button></div>`);if(mode=="letter")ltFromCh()}
 function upPick(){const fs=[...document.getElementById("u_f").files],n=document.getElementById("u_n");if(!fs.length){n.textContent="لم يتم اختيار ملفات";return}const mb=(fs.reduce((s,f)=>s+f.size,0)/1048576).toFixed(1);n.textContent=fs.length+" ملف ("+mb+" MB)"+(fs.length<=3?" — "+fs.map(f=>f.name).join("، "):"")}
 
-function ltFT(){const adm=me.role=="admin",P=LPARTS(),fp=adm?P[0]:lparty(),nm=p=>LANG=="ar"?ROLA[p]:ROLN[p];
-return `<label>${tt("من","From")}</label>${adm?`<select id="u_s" onchange="ltFromCh()">${P.map(p=>`<option value="${p}">${nm(p)}</option>`).join("")}</select>`:`<input value="${H(nm(fp)||"")}" disabled><input type="hidden" id="u_s" value="${fp||""}">`}<label>${tt("إلى","To")}</label><select id="u_to"></select>`}
+function ltFT(){const P=LPARTS(),fp=lparty()||P[0],nm=p=>LANG=="ar"?ROLA[p]:ROLN[p];
+return `<label>${tt("من","From")}</label><select id="u_s" onchange="ltFromCh()">${P.map(p=>`<option value="${p}"${p==fp?" selected":""}>${nm(p)}</option>`).join("")}</select><label>${tt("إلى","To")}</label><select id="u_to"></select>`}
 function ltFromCh(){const f=document.getElementById("u_s"),t=document.getElementById("u_to");if(!f||!t)return;const P=LPARTS(),prev=t.value;
 t.innerHTML=P.filter(p=>p!=f.value).map(p=>`<option value="${p}">${LANG=="ar"?ROLA[p]:ROLN[p]}</option>`).join("");if(prev&&[...t.options].some(o=>o.value==prev))t.value=prev}
 async function doUp(mode,id){
@@ -1031,7 +1031,7 @@ async function doUp(mode,id){
  const rootKey=mode=="photos"?"photos":mode=="ipc"?"ipcs":"letters";const fid=mRoot(rootKey);if(!fid){alert("رابط المجلد غير مضبوط");return}
  let code="",from="",to="",label="";
  if(mode=="reply"){const l=(D[LTK()]||[]).find(x=>x.id==id);if(!l||!canReply(l)){alert("غير مسموح");return}code=l.code;label=ROLN[ltTo(l)]+" reply"}
- else if(mode=="letter"){from=(document.getElementById("u_s")||{}).value||"";to=(document.getElementById("u_to")||{}).value||"";const okP=LPARTS();if(!okP.includes(from)||!okP.includes(to)||from==to||(me.role!="admin"&&from!=lparty())){alert(tt("اختر جهة الإرسال والاستلام بشكل صحيح","Choose a valid sender and recipient"));return}code=ltrNo()}
+ else if(mode=="letter"){from=(document.getElementById("u_s")||{}).value||"";to=(document.getElementById("u_to")||{}).value||"";const okP=LPARTS();if(!okP.includes(from)||!okP.includes(to)||from==to){alert(tt("اختر جهة الإرسال والاستلام بشكل صحيح","Choose a valid sender and recipient"));return}code=ltrNo()}
   else if(mode=="ipc"){code=ipcNo()}
  const sub=mode=="photos"?date:code,subj=mode=="letter"?(document.getElementById("u_t").value||"").trim():"",cmode=mode=="ipc"?(document.getElementById("u_cm")?document.getElementById("u_cm").value.trim():""):"";
  upBusy=true;const btn=document.getElementById("u_go"),pg=document.getElementById("u_p"),bar=document.getElementById("u_b");btn.disabled=true;
@@ -1233,7 +1233,7 @@ async function delIpc(id){
 }
 
 let anQ="";
-const canAnx=()=>!!me&&["admin","consultant","dc"].includes(me.role);
+const canAnx=()=>!!me&&["admin","consultant","pmc","dc"].includes(me.role);
 const annList=()=>{const w=anQ.toLowerCase().split(/\s+/).filter(Boolean);return(D.annexes||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).filter(a=>w.every(x=>String(a.name||"").toLowerCase().includes(x)))};
 const annNoSrv=()=>{alert(tt("لم يتم ضبط رابط مجلد الـ Annexes على Google Drive. يرجى من الأدمن إضافته من الإعدادات أولًا.","The Annexes folder link on Google Drive is not set. Ask the admin to add it in Settings first."))};
 function annRef(){const e=document.getElementById("an_t");if(e)e.innerHTML=annTbl(annList())}
