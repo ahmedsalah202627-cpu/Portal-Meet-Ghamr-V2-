@@ -1000,13 +1000,28 @@ function saveDrive(id){const r=D.reqs.find(x=>x.id==id),v=document.getElementByI
 async function saveBlob(blob,name){let d=null;try{d=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
 if(d){try{await d.save({filename:name,data:blob})}catch(e){if(!e||e.code!="declined")alert("تعذر التحميل: "+((e&&e.message)||""))}return}
 const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function logDl(hs){try{const rs=(hs?hsFil():fil()).sort((a,b)=>a.created-b.created),N=rs.length,X=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),cols="ABCDEFGHIJKL";
+/* ===== روابط فولدر كل طلب لملف الـ Log ===== */
+let logBusy=false;
+async function logDirs(rs){
+ const out=new Map(),bad=[],got=[],todo=[];
+ const key=r=>folderId(D.drives&&D.drives[dvK(r.form)])+"/"+dirR(r);
+ rs.forEach(r=>{if(!hasDir(r))return;const c=r.dirLink;if(c&&c.k==key(r))out.set(r.id,c.u);else todo.push(r)});
+ let n=0,i=0;
+ const work=async()=>{while(i<todo.length){const r=todo[i++];
+  try{const k=key(r),u=folderUrl(await reqDir(r));if(!u)throw new Error("no folder");out.set(r.id,u);got.push([r.id,{k:k,u:u}])}
+  catch(e){bad.push(r.no)}
+  rsMsg(tt("جاري تجهيز روابط الفولدرات... ","Preparing folder links... ")+(++n)+" / "+todo.length)}};
+ try{await Promise.all([work(),work(),work(),work()])}finally{rsMsg("")}
+ /* نحفظ الروابط عشان المرة الجاية تنزل بسرعة (D ممكن تكون اتبدلت بالمزامنة) */
+ if(got.length){got.forEach(([id,c])=>{const x=D.reqs.find(y=>y.id==id);if(x)x.dirLink=c});save()}
+ return{out:out,bad:bad}}
+async function logDl(hs){if(logBusy)return;logBusy=true;try{const rs=(hs?hsFil():fil()).sort((a,b)=>a.created-b.created),N=rs.length,X=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),cols="ABCDEFGHIJKL",dirs=await logDirs(rs);
 const cl=(a,v,s,n)=>v===""||v==null?`<c r="${a}" s="${s}"/>`:n?`<c r="${a}" s="${s}"><v>${v}</v></c>`:`<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
 const hd=["#","Request No.","Document Type","Title / Description",hs?"Submitted By":"Contractor","Date Submitted","Due Date (14 days)","Date Responded","Days","Response","Consultant Comments","Drive Link"];
 const hn=r=>!!hs&&!hNR(r),dn=r=>hs?(hNR(r)&&!!r.resp):isDone(r),done=rs.filter(dn).length,rec=rs.filter(hn).length,late=rs.filter(r=>!hn(r)&&(dn(r)?rts(r):Date.now())>r.created+14*DAY).length,hft=hs?hqT:flt;
 let rows=`<row r="1" ht="62" customHeight="1"/><row r="2" ht="30" customHeight="1">${cl("A2",hs?"DOCUMENT CONTROL LOG – HSE REQUESTS REGISTER":"DOCUMENT CONTROL LOG – REQUESTS REGISTER",2)}</row><row r="3" ht="20" customHeight="1">${cl("A3",(D.project||"Incinerator Project - Meet Ghamr")+"  |  Generated: "+fd(Date.now())+(hft?"  |  Filter: "+FORMS[hft].n:"")+(!hs&&dflt?"  |  Discipline: "+dflt:""),10)}</row><row r="4" ht="20" customHeight="1">${cl("A4","Total: "+N+"   |   Responded: "+done+"   |   Pending: "+(N-done-rec)+(hs?"   |   Recorded only: "+rec:"")+"   |   Late: "+late,10)}</row><row r="5" ht="30" customHeight="1">${hd.map((h,i)=>cl(cols[i]+5,h,1)).join("")}</row>`;
 const links=[];
-rs.forEach((r,i)=>{const n=6+i,h0=hn(r),dd=r.data||{},s=isC(r)?(isDone(r)?{ts:rts(r),code:"Z",comment:(r.cresp&&r.cresp.comment)||""}:null):r.resp,u=safeU(r.drive)||safeU(D.drives&&D.drives[dvK(r.form)]);if(u)links.push(["L"+n,u]);
+rs.forEach((r,i)=>{const n=6+i,h0=hn(r),dd=r.data||{},s=isC(r)?(isDone(r)?{ts:rts(r),code:"Z",comment:(r.cresp&&r.cresp.comment)||""}:null):r.resp,u=dirs.out.get(r.id)||safeU(r.drive);if(u)links.push(["L"+n,u]);
 const v=[[i+1,4,1],[r.no,3],[FORMS[r.form].n,3],[hs?(dd.desc||dd.location||dd.etype||(dd.wk?"Week "+dd.wk:"")||""):(r.data.desc||r.data.location||""),3],[hs?nm(r.by):(r.data.contractor||(isC(r)?"—":nm(r.by))),3],[fd(r.created),4],[h0?"—":fd(r.created+14*DAY),4],[s?fd(s.ts):"—",4],h0?["—",4]:[used(r),4,1],h0?["Recorded",4]:[s?(s.code=="Z"?"Closed":CODES[s.code]):(left(r)<0?"Overdue":"Pending"),s?{A:6,B:7,C:8,Z:6}[s.code]:(left(r)<0?8:9)],[s?(s.comment||""):"",3],[u?"Open in Drive":"—",u?5:4]];
 rows+=`<row r="${n}" ht="${s&&(s.comment||"").length>60?38:22}" customHeight="1">${v.map((x,j)=>cl(cols[j]+n,x[0],x[1],x[2])).join("")}</row>`});
 const W=[5,14,24,42,18,14,14,14,7,30,42,16],last=5+N;
@@ -1036,7 +1051,8 @@ z.file("xl/worksheets/_rels/sheet1.xml.rels",rel(links.map((l,i)=>`<Relationship
 z.file("xl/drawings/drawing1.xml",draw);z.file("xl/drawings/_rels/drawing1.xml.rels",rel(imgs.map(m=>`<Relationship Id="rId${m.i}" Type="${RT}/image" Target="../media/image${m.i}.${m.e}"/>`).join("")));
 imgs.forEach(m=>z.file(`xl/media/image${m.i}.${m.e}`,m.u.split(",")[1],{base64:true}));
 const blob=await z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-await saveBlob(blob,"Document_Control_Log_"+(hs?"HSE_":"")+new Date().toISOString().slice(0,10)+".xlsx")}catch(e){alert("تعذر إنشاء الـ Log: "+((e&&e.message)||e))}}
+await saveBlob(blob,"Document_Control_Log_"+(hs?"HSE_":"")+new Date().toISOString().slice(0,10)+".xlsx");
+if(dirs.bad.length)alert(tt("الطلبات دي نزلت من غير رابط فولدرها:\n","No folder link for these requests:\n")+dirs.bad.join("\n"))}catch(e){alert("تعذر إنشاء الـ Log: "+((e&&e.message)||e))}finally{logBusy=false}}
 /* ===== Dashboard ===== */
 let dbRange=8,_an="",tcOpen=false;const SLA=14;
 const ICON={doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',alert:'<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',timer:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>'};
