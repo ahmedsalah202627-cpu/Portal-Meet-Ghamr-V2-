@@ -475,14 +475,14 @@ reqs:[r("r1","ir","IR-001",2,{location:"Admin Building",desc:"Excavation inspect
 const mig=d=>{try{if(!d.project||d.project=="Project")d.project="Incinerator Project - Meet Ghamr";const fxN=s=>typeof s=="string"?s.replace(/\bMeit(\s+Ghamr)/gi,"Meet$1"):s;d.project=fxN(d.project);(d.reqs||[]).forEach(r=>{if(r&&r.data&&r.data.project)r.data.project=fxN(r.data.project)});const a=(d.users||[]).find(u=>u.email=="admin@site.com"&&u.role=="admin");if(a){a.email="ahmedst@ahmed.com";a.pw="Ahmedchemonics2026"}}catch(e){}return d};
 const load=()=>{try{const s=localStorage.getItem(KEY);if(s)return mig(JSON.parse(s))}catch(e){}return mem||seed()};
 let D=load();const lsave=()=>{mem=D;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};const save=()=>{lsave();cSched()};
-const CLOUD={url:"https://script.google.com/macros/s/AKfycbyDci2XkHDJJx229dWi1s8VhYJsjuZY7WtAwu_cMKXnx0WTZ8MCsZ05UreM7SDXNeepwA/exec",key:"admin123"}; // ← ألصق هنا رابط Apps Script وكلمة السر قبل توزيع الملف
+const CLOUD={url:"https://script.google.com/macros/s/AKfycbwYxFk1i_hiczGBx56R212XN_lIfCxlUTPLmUFcV1bpMIQGYhKbMZR5VcpL8CiKac_c7Q/exec",key:"admin123"}; // ← ألصق هنا رابط Apps Script وكلمة السر قبل توزيع الملف
 let cloudTs=0,pushT=null;
 const cUrl=()=>CLOUD.url||D.gas||"",cKey=()=>CLOUD.key||D.gkey||"";
 async function cCall(o){const r=await fetch(cUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:cKey(),...o})});return r.json()}
 function cSched(){if(!cUrl())return;clearTimeout(pushT);pushT=setTimeout(cPush,1500)}
 function cAdopt(d,ts){D=mig(d);cloudTs=ts;lsave();if(me){me=D.users.find(u=>u.id==me.id)||null;if(!me)view="list"}}
 const tOf=r=>Math.max(r.created||0,r.mod||0,(r.resp||{}).ts||0,(r.cresp||{}).ts||0,(r.closed||{}).ts||0,...(r.returns||[]).map(x=>x.ts||0));
-function cMerge(l,r){const o={...r,...(me&&me.role=="admin"?{project:l.project,drives:l.drives,drivesAt:l.drivesAt,gas:l.gas,gkey:l.gkey}:{})};const um=new Map();(r.users||[]).forEach(u=>um.set(u.id,u));(l.users||[]).forEach(u=>um.set(u.id,u));o.users=[...um.values()];const rm=new Map();(r.reqs||[]).forEach(x=>rm.set(x.id,x));(l.reqs||[]).forEach(x=>{const y=rm.get(x.id);if(!y||tOf(x)>tOf(y))rm.set(x.id,x)});const dl_=new Set([...(l.del||[]),...(r.del||[])]);o.del=[...dl_];o.users=o.users;[...rm.keys()].forEach(k=>{if(dl_.has(k))rm.delete(k)});o.reqs=[...rm.values()].sort((a,b)=>a.created-b.created);const mg=(a,b,f)=>{const m=new Map();(b||[]).forEach(x=>m.set(x.id,x));(a||[]).forEach(x=>{const y=m.get(x.id);m.set(x.id,y&&f?f(x,y):x)});return[...m.values()]};o.photos=mg(l.photos,r.photos).filter(x=>!dl_.has(x.id)).map(x=>({...x,files:(x.files||[]).filter(f=>!f.gid||!dl_.has(f.gid))})).filter(x=>x.files.length);o.letters=mg(l.letters,r.letters,(x,y)=>({...y,...x,replies:mg(x.replies,y.replies)})).filter(x=>!dl_.has(x.id)).map(x=>({...x,replies:(x.replies||[]).filter(p=>!dl_.has(p.id))}));o.hph=mg(l.hph,r.hph).filter(x=>!dl_.has(x.id)).map(x=>({...x,files:(x.files||[]).filter(f=>!f.gid||!dl_.has(f.gid))})).filter(x=>x.files.length);o.hlt=mg(l.hlt,r.hlt,(x,y)=>({...y,...x,replies:mg(x.replies,y.replies)})).filter(x=>!dl_.has(x.id)).map(x=>({...x,replies:(x.replies||[]).filter(p=>!dl_.has(p.id))}));o.ipcs=mg(l.ipcs,r.ipcs).filter(x=>!dl_.has(x.id));o.annexes=mg(l.annexes,r.annexes,(x,y)=>{const m=new Map();(y.files||[]).forEach(f=>m.set(f.gid||f.name,f));(x.files||[]).forEach(f=>m.set(f.gid||f.name,f));return{...y,...x,files:[...m.values()]}}).filter(x=>!dl_.has(x.id)).map(x=>({...x,files:(x.files||[]).filter(f=>!f.gid||!dl_.has(f.gid))}));const sh=new Map();[...(r.users||[]),...(l.users||[])].forEach(u=>{if(u.seenH)sh.set(u.id,[...new Set([...(sh.get(u.id)||[]),...u.seenH])])});o.users.forEach(u=>{if(sh.has(u.id))u.seenH=sh.get(u.id)});return o}
+function cMerge(l,r){const o={...r,...(me&&me.role=="admin"?{project:l.project,drives:l.drives,drivesAt:l.drivesAt,gas:l.gas,gkey:l.gkey}:{})};const um=new Map();(r.users||[]).forEach(u=>um.set(u.id,u));(l.users||[]).forEach(u=>um.set(u.id,u));o.users=[...um.values()];const rm=new Map();(r.reqs||[]).forEach(x=>rm.set(x.id,x));(l.reqs||[]).forEach(x=>{const y=rm.get(x.id);if(!y||tOf(x)>tOf(y))rm.set(x.id,x)});const dl_=new Set([...(l.del||[]),...(r.del||[])]);o.del=[...dl_];o.users=o.users;[...rm.keys()].forEach(k=>{if(dl_.has(k))rm.delete(k)});o.reqs=[...rm.values()].sort((a,b)=>a.created-b.created);const mg=(a,b,f)=>{const m=new Map();(b||[]).forEach(x=>m.set(x.id,x));(a||[]).forEach(x=>{const y=m.get(x.id);m.set(x.id,y&&f?f(x,y):x)});return[...m.values()]};o.photos=mg(l.photos,r.photos).filter(x=>!dl_.has(x.id)).map(x=>({...x,files:(x.files||[]).filter(f=>!f.gid||!dl_.has(f.gid))})).filter(x=>x.files.length);o.letters=mg(l.letters,r.letters,(x,y)=>(y.mod||0)>(x.mod||0)?{...x,...y,replies:mg(y.replies,x.replies)}:{...y,...x,replies:mg(x.replies,y.replies)}).filter(x=>!dl_.has(x.id)).map(x=>({...x,replies:(x.replies||[]).filter(p=>!dl_.has(p.id))}));o.hph=mg(l.hph,r.hph).filter(x=>!dl_.has(x.id)).map(x=>({...x,files:(x.files||[]).filter(f=>!f.gid||!dl_.has(f.gid))})).filter(x=>x.files.length);o.hlt=mg(l.hlt,r.hlt,(x,y)=>(y.mod||0)>(x.mod||0)?{...x,...y,replies:mg(y.replies,x.replies)}:{...y,...x,replies:mg(x.replies,y.replies)}).filter(x=>!dl_.has(x.id)).map(x=>({...x,replies:(x.replies||[]).filter(p=>!dl_.has(p.id))}));o.ipcs=mg(l.ipcs,r.ipcs).filter(x=>!dl_.has(x.id));o.annexes=mg(l.annexes,r.annexes,(x,y)=>{const m=new Map();(y.files||[]).forEach(f=>m.set(f.gid||f.name,f));(x.files||[]).forEach(f=>m.set(f.gid||f.name,f));return{...y,...x,files:[...m.values()]}}).filter(x=>!dl_.has(x.id)).map(x=>({...x,files:(x.files||[]).filter(f=>!f.gid||!dl_.has(f.gid))}));const sh=new Map();[...(r.users||[]),...(l.users||[])].forEach(u=>{if(u.seenH)sh.set(u.id,[...new Set([...(sh.get(u.id)||[]),...u.seenH])])});o.users.forEach(u=>{if(sh.has(u.id))u.seenH=sh.get(u.id)});return o}
 async function cPush(){pushT=null;if(!cUrl())return;if(rsBusy){cSched();return}try{let j=await cCall({action:"put",data:D,base:cloudTs});if(j.conflict){cAdopt(cMerge(D,j.data),j.ts);go();j=await cCall({action:"put",data:D,base:cloudTs})}if(j.ok)cloudTs=j.ts}catch(e){console.warn("sync",e)}}
 async function cPull(first){if(!cUrl()||pushT||rsBusy)return;try{const j=await cCall({action:"get",since:cloudTs});if(!j.ok||j.same)return;if(!j.data){if(first)cPush();return}const ae=document.activeElement;if(!first&&me&&(view=="new"||dmOpen||upBusy||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))))return;cAdopt(j.data,j.ts);go()}catch(e){console.warn("sync",e)}}
 function cInit(){if(!cUrl())return;cPull(true).then(()=>setTimeout(rsAuto,800));setInterval(()=>{if(!document.hidden)cPull(false)},20000)}
@@ -1103,7 +1103,39 @@ const ltTo=l=>l.to||OPP[l.from],lparty=()=>{if(!me)return null;if(isHr(me))retur
 const safeN=s=>String(s).replace(/[\\\/:*?"<>|]/g,"_").trim(),splitN=n=>{n=safeN(n);const i=n.lastIndexOf(".");return i>0&&n.length-i<=6?[n.slice(0,i),n.slice(i)]:[n,""]};
 const rndId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6),folderUrl=id=>id?"https://drive.google.com/drive/folders/"+id:"";
 const mRoot=k=>folderId(D.drives&&D.drives[SC=="h"&&(k=="photos"||k=="letters")?"hse_"+k:k]),b64Of=f=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
-const ltrNo=()=>(SC=="h"?"HSE-LTR-":"LTR-")+String(Math.max(0,...(D[LTK()]||[]).map(l=>parseInt(String(l.code).split("-").pop())||0))+1).padStart(3,"0");
+/* كل الخطابات بكل الاتجاهات على تسلسل واحد بكود المشروع (والسلامة لها تسلسل منفصل) */
+const ltrPre=()=>"HHWMP-CHE-IMC-"+(SC=="h"?"HSE-":"")+"LTR-";
+const ltrNo=list=>{const p=ltrPre(),n=(list||D[LTK()]||[]).map(l=>String(l.code)).filter(c=>c.startsWith(p)&&/^\d+$/.test(c.slice(p.length))).map(c=>+c.slice(p.length));return p+String(Math.max(0,...n)+1).padStart(4,"0")};
+const ltrDirName=(code,subj)=>code.startsWith("HHWMP-")?code+"("+safeN(subj||"")+")":code;
+const ltrDir=l=>l.dname||l.code;
+/* أحدث قائمة خطابات من السحابة (بدون تغيير البيانات المحلية) */
+async function ltrLatest(){const k=LTK(),m=new Map((D[k]||[]).map(l=>[l.id,l]));try{const j=await cCall({action:"get"});((j.data||{})[k]||[]).forEach(r=>{const x=m.get(r.id);if(!x||(r.mod||0)>(x.mod||0))m.set(r.id,r)})}catch(e){}const del=new Set(D.del||[]);return[...m.values()].filter(l=>!del.has(l.id))}
+function ltrEdit(id){if(!me||me.role!="admin"||upBusy)return;const l=(D[LTK()]||[]).find(x=>x.id==id);if(!l)return;
+ mOvl(`<div class="mh"><div><b>تعديل الخطاب</b><small>سيتم تحديث اسم الفولدر على Google Drive</small></div><button class="g x" onclick="if(!upBusy)mClose()" aria-label="إغلاق">✕</button></div>
+<label>رقم / اسم الخطاب</label><input id="e_c" dir="ltr" value="${H(l.code)}">
+<label>الموضوع</label><input id="e_t" value="${H(l.subject||"")}">
+<div class="bar"><button id="e_go" onclick="ltrEditSave('${l.id}')">حفظ</button><button class="g" onclick="if(!upBusy)mClose()">إلغاء</button></div>`)}
+async function ltrEditSave(id){if(!me||me.role!="admin"||upBusy)return;
+ const code=document.getElementById("e_c").value.trim(),subj=document.getElementById("e_t").value.trim(),btn=document.getElementById("e_go");
+ if(!code||!subj){alert("اكتب رقم الخطاب والموضوع");return}
+ if(/[\\\/:*?"<>|()]/.test(code)){alert('رقم الخطاب لا يقبل الرموز \\ / : * ? " < > | ( )');return}
+ const fid=mRoot("letters");if(!cUrl()||!fid){alert("رابط مجلد الخطابات غير مضبوط");return}
+ upBusy=true;btn.disabled=true;btn.textContent="جاري الحفظ...";
+ try{
+  const list=await ltrLatest(),l=list.find(x=>x.id==id);if(!l)throw new Error("الخطاب غير موجود");
+  if(list.some(x=>x.id!=id&&String(x.code).toLowerCase()==code.toLowerCase()))throw new Error("الرقم ده مستخدم في خطاب تاني");
+  const old=l.code,from=ltrDir(l),to=ltrDirName(code,subj),names={};let fail=0;
+  if(to!=from){const j=await cCall({action:"renfolder",folder:fid,fid:l.fid,from,name:to});if(!j.ok)throw new Error(j.err||"خطأ")}
+  if(code!=old)for(const f of [...(l.files||[]),...(l.replies||[]).flatMap(r=>r.files||[])]){
+   const i=String(f.name).lastIndexOf(" - "+old);if(!f.gid||i<0)continue;
+   const nm=f.name.slice(0,i+3)+code+f.name.slice(i+3+old.length);
+   try{const j=await cCall({action:"rename",id:f.gid,name:nm});if(!j.ok)throw 0;names[f.gid]=nm}catch(e){fail++}}
+  const cur_=(D[LTK()]||[]).find(x=>x.id==id);if(!cur_)throw new Error("الخطاب غير موجود");
+  const fix=a=>(a||[]).map(f=>names[f.gid]?{...f,name:names[f.gid]}:f);
+  Object.assign(cur_,{code,subject:subj,dname:to,mod:Date.now(),files:fix(l.files),replies:(l.replies||[]).map(r=>({...r,files:fix(r.files)}))});
+  upBusy=false;save();mClose();go();
+  if(fail)alert("اتحفظ التعديل، لكن تعذر تغيير اسم "+fail+" ملف على Drive")
+ }catch(e){upBusy=false;btn.disabled=false;btn.textContent="حفظ";alert("تعذر التعديل: "+((e&&e.message)||e))}}
 const ipcNo=()=>{const nums=(D.ipcs||[]).map(x=>parseInt(String(x.code).replace(/[^0-9]/g,""))||0);return "IPC No."+String(Math.max(0,...nums)+1).padStart(2,"0")};
 const fileBy=g=>{for(const k of ["photos","hph"])for(const p of D[k]||[]){const f=p.files.find(x=>x.gid==g);if(f)return f}return null};
 function mOvl(html,w){mClose();const d=document.createElement("div");d.className="mo";d.id="ovl";d.innerHTML=`<div class="md" role="dialog" aria-modal="true" style="width:min(${w||560}px,100%)">${html}</div>`;d.addEventListener("click",e=>{if(e.target==d&&!upBusy)mClose()});document.body.appendChild(d)}
@@ -1115,7 +1147,7 @@ function mOpen(mode,id){
  if(!cUrl()||!mRoot(key)){alert("لم يتم ضبط رابط مجلد "+(mode=="photos"?"الصور":"الخطابات")+" على Google Drive. يرجى من الأدمن إضافته من الإعدادات أولًا.");return}
  let l=null;if(mode=="reply"){l=(D[LTK()]||[]).find(x=>x.id==id);if(!l||!canReply(l))return}
  const title=mode=="photos"?"رفع صور توثيق جديدة":mode=="letter"?"خطاب جديد":mode=="ipc"?"مستخلص جديد (IPC)":"رفع رد على الخطاب "+H(l.code);
- const hint=mode=="photos"?"سيتم إنشاء مجلد باسم التاريخ داخل مجلد الصور":mode=="letter"?"سيتم إنشاء مجلد بكود الخطاب ("+ltrNo()+") داخل مجلد الخطابات":mode=="ipc"?"سيتم إنشاء مجلد باسم "+ipcNo()+" داخل مجلد المستخلصات":"سيُحفظ الرد داخل مجلد الخطاب "+H(l.code)+" باسم "+ROLN[ltTo(l)]+" reply";
+ const hint=mode=="photos"?"سيتم إنشاء مجلد باسم التاريخ داخل مجلد الصور":mode=="letter"?"سيتم إنشاء مجلد بكود الخطاب (<span id='u_code'></span>) داخل مجلد الخطابات":mode=="ipc"?"سيتم إنشاء مجلد باسم "+ipcNo()+" داخل مجلد المستخلصات":"سيُحفظ الرد داخل مجلد الخطاب "+H(l.code)+" باسم "+ROLN[ltTo(l)]+" reply";
  mOvl(`<div class="mh"><div><b>${title}</b><small>${hint}</small></div><button class="g x" onclick="if(!upBusy)mClose()" aria-label="إغلاق">✕</button></div>
 <label>التاريخ</label><input type="date" id="u_d" value="${today()}">
 ${mode=="letter"?ltFT():""}
@@ -1131,7 +1163,8 @@ function upPick(){const fs=[...document.getElementById("u_f").files],n=document.
 function ltFT(){const P=LPARTS(),fp=lparty()||P[0],nm=p=>LANG=="ar"?ROLA[p]:ROLN[p];
 return `<label>${tt("من","From")}</label><select id="u_s" onchange="ltFromCh()">${P.map(p=>`<option value="${p}"${p==fp?" selected":""}>${nm(p)}</option>`).join("")}</select><label>${tt("إلى","To")}</label><select id="u_to"></select>`}
 function ltFromCh(){const f=document.getElementById("u_s"),t=document.getElementById("u_to");if(!f||!t)return;const P=LPARTS(),prev=t.value;
-t.innerHTML=P.filter(p=>p!=f.value).map(p=>`<option value="${p}">${LANG=="ar"?ROLA[p]:ROLN[p]}</option>`).join("");if(prev&&[...t.options].some(o=>o.value==prev))t.value=prev}
+t.innerHTML=P.filter(p=>p!=f.value).map(p=>`<option value="${p}">${LANG=="ar"?ROLA[p]:ROLN[p]}</option>`).join("");if(prev&&[...t.options].some(o=>o.value==prev))t.value=prev;t.onchange=ltCode;ltCode()}
+function ltCode(){const e=document.getElementById("u_code");if(e)e.textContent=ltrNo()}
 async function doUp(mode,id){
  if(upBusy)return;
  const date=document.getElementById("u_d").value,fs=[...document.getElementById("u_f").files];
@@ -1140,11 +1173,11 @@ async function doUp(mode,id){
  if(!fs.length){alert("اختر ملفًا واحدًا على الأقل");return}
  if(!canUp(mode)||!cUrl()){return}
  const rootKey=mode=="photos"?"photos":mode=="ipc"?"ipcs":"letters";const fid=mRoot(rootKey);if(!fid){alert("رابط المجلد غير مضبوط");return}
- let code="",from="",to="",label="";
- if(mode=="reply"){const l=(D[LTK()]||[]).find(x=>x.id==id);if(!l||!canReply(l)){alert("غير مسموح");return}code=l.code;label=ROLN[ltTo(l)]+" reply"}
- else if(mode=="letter"){from=(document.getElementById("u_s")||{}).value||"";to=(document.getElementById("u_to")||{}).value||"";const okP=LPARTS();if(!okP.includes(from)||!okP.includes(to)||from==to){alert(tt("اختر جهة الإرسال والاستلام بشكل صحيح","Choose a valid sender and recipient"));return}code=ltrNo()}
+ let code="",from="",to="",label="",ldir="";
+ if(mode=="reply"){const l=(D[LTK()]||[]).find(x=>x.id==id);if(!l||!canReply(l)){alert("غير مسموح");return}upBusy=true;const nl=(await ltrLatest()).find(x=>x.id==id);upBusy=false;if(!nl){alert("الخطاب غير موجود");return}code=nl.code;ldir=ltrDir(nl);label=ROLN[ltTo(l)]+" reply"}
+ else if(mode=="letter"){from=(document.getElementById("u_s")||{}).value||"";to=(document.getElementById("u_to")||{}).value||"";const okP=LPARTS();if(!okP.includes(from)||!okP.includes(to)||from==to){alert(tt("اختر جهة الإرسال والاستلام بشكل صحيح","Choose a valid sender and recipient"));return}upBusy=true;code=ltrNo(await ltrLatest());upBusy=false}
   else if(mode=="ipc"){code=ipcNo()}
- const sub=mode=="photos"?date:code,subj=mode=="letter"?(document.getElementById("u_t").value||"").trim():"",cmode=mode=="ipc"?(document.getElementById("u_cm")?document.getElementById("u_cm").value.trim():""):"";
+ const subj=mode=="letter"?(document.getElementById("u_t").value||"").trim():"",sub=mode=="photos"?date:mode=="letter"?ltrDirName(code,subj):mode=="reply"?ldir:code,cmode=mode=="ipc"?(document.getElementById("u_cm")?document.getElementById("u_cm").value.trim():""):"";
  upBusy=true;const btn=document.getElementById("u_go"),pg=document.getElementById("u_p"),bar=document.getElementById("u_b");btn.disabled=true;
  const done=[];let folder="",fail=0;
  for(let i=0;i<fs.length;i++){
@@ -1159,7 +1192,7 @@ async function doUp(mode,id){
  if(!done.length){btn.disabled=false;pg.textContent="";bar.style.width="0";return}
  const now=Date.now();
  if(mode=="photos")(D[PHK()]=D[PHK()]||[]).push({id:rndId("ph"),date,by:me.id,byName:me.name,ts:now,fid:folder,files:done});
- else if(mode=="letter")(D[LTK()]=D[LTK()]||[]).push({id:rndId("lt"),code,date,from,to,by:me.id,byName:me.name,ts:now,subject:subj,fid:folder,files:done,replies:[]});
+ else if(mode=="letter")(D[LTK()]=D[LTK()]||[]).push({id:rndId("lt"),code,date,from,to,by:me.id,byName:me.name,ts:now,subject:subj,dname:sub,fid:folder,files:done,replies:[]});
   else if(mode=="ipc")(D.ipcs=D.ipcs||[]).push({id:rndId("ipc"),code,date,by:me.id,byName:me.name,ts:now,fid:folder,files:done,comment:cmode});
  else{const l=(D[LTK()]||[]).find(x=>x.id==id);if(l)(l.replies=l.replies||[]).push({id:rndId("rp"),date,by:me.id,byName:me.name,side:ltTo(l),ts:now,files:done})}
  save();mClose();go();
@@ -1226,7 +1259,7 @@ async function delLtr(id){
  if(me.role!="admin")return;const l=(D[LTK()]||[]).find(x=>x.id==id);if(!l)return;
  if(!confirm("حذف الخطاب "+l.code+" وجميع ردوده من الموقع ومن Google Drive؟"))return;
  const fid=mRoot("letters");
- try{if(fid&&cUrl()){const j=await cCall({action:"rmsub",folder:fid,sub:l.code});if(!j.ok)throw new Error(j.err||"خطأ")}}catch(e){if(!confirm("تعذر الحذف من Google Drive: "+((e&&e.message)||e)+"\nهل تريد الحذف من الموقع فقط؟"))return}
+ try{if(fid&&cUrl()){const j=await cCall({action:"rmsub",folder:fid,sub:ltrDir(l)});if(!j.ok)throw new Error(j.err||"خطأ")}}catch(e){if(!confirm("تعذر الحذف من Google Drive: "+((e&&e.message)||e)+"\nهل تريد الحذف من الموقع فقط؟"))return}
  D[LTK()]=D[LTK()].filter(x=>x.id!=id);D.del=(D.del||[]).concat([id]);save();go()}
 async function delRep(lid,rid){
  if(me.role!="admin")return;const l=(D[LTK()]||[]).find(x=>x.id==lid),r=l&&(l.replies||[]).find(x=>x.id==rid);if(!r)return;
@@ -1279,7 +1312,7 @@ function ltrCard(l){
 ${l.subject?`<h4 class="lc-sub">${H(l.subject)}</h4>`:""}
 <div class="lc-meta"><span>👤 أرسله: ${H(l.byName||"")}</span><span class="lc-fl">${filesH(l.files)}</span>${fu?`<a href="${fu}" target="_blank" rel="noopener">📁 المجلد</a>`:""}</div>
 ${rep.length?`<div class="lc-th">${rep.map(r=>`<div class="lc-rp${r.side=="contractor"?" lcc":""}"><div class="rh"><b>${ROLN[r.side]} reply</b><span class="note">${dt(r.date)} · ${H(r.byName||"")}</span></div><div class="lc-meta"><span class="lc-fl">${filesH(r.files)}</span>${me.role=="admin"?`<button class="g x dng" onclick="delRep('${l.id}','${r.id}')">حذف الرد</button>`:""}</div></div>`).join("")}</div>`:""}
-<div class="bar">${canReply(l)?`<button onclick="mOpen('reply','${l.id}')">↩ رفع رد (${ROLN[to]} reply)</button>`:""}${me.role=="admin"?`<button class="g dng" onclick="delLtr('${l.id}')">🗑 حذف الخطاب</button>`:""}</div>
+<div class="bar">${canReply(l)?`<button onclick="mOpen('reply','${l.id}')">↩ رفع رد (${ROLN[to]} reply)</button>`:""}${me.role=="admin"?`<button class="g" onclick="ltrEdit('${l.id}')">✏ تعديل</button>`:""}${me.role=="admin"?`<button class="g dng" onclick="delLtr('${l.id}')">🗑 حذف الخطاب</button>`:""}</div>
 </div></article>`}
 async function loadIpcProgress(){
   const ips=(D.ipcs||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -1441,7 +1474,7 @@ function mediaSecs(){
  const ds=Object.keys(gr).sort().reverse();
  const rows=ds.map(d=>{const g=gr[d],n=g.reduce((s,p)=>s+p.files.length,0),who=[...new Set(g.map(p=>p.byName))].filter(Boolean).join("، "),fu=fuG(g,SC=="h"?"hse_photos":"photos");
   return `<tr data-pd="${d}" data-pn="${n}"><td><b>${dt(d)}</b></td><td>${n}</td><td style="white-space:normal">${H(who)}</td><td><button onclick="mGal('${d}')">عرض الصور</button> ${fu?`<button class="g" onclick="window.open('${fu}','_blank','noopener')">📁 المجلد</button>`:""} ${me.role=="admin"?`<button class="g" onclick="delPh('${d}')">🗑</button>`:""}</td></tr>`}).join("");
- const lts=(D[LTK()]||[]).slice().sort((a,b)=>(parseInt(String(b.code).split("-").pop())||0)-(parseInt(String(a.code).split("-").pop())||0));
+ const lts=(D[LTK()]||[]).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(b.ts||0)-(a.ts||0));
  return `<div class="sh" id="ph_top" style="margin-top:26px"><b>🖼️ صور التوثيق</b><small id="ph_cnt">${ds.length} يوم · ${(D[PHK()]||[]).reduce((s,p)=>s+p.files.length,0)} صورة</small>${fBtn(SC=="h"?"hse_photos":"photos","مجلد الصور")}${phBar(ds)}</div>
 <div class="card">${up?`<button onclick="mOpen('photos')">＋ رفع صور توثيق جديدة</button>`:ro}${ds.length?`<div class="ov" id="ph_tb" style="margin-top:12px"><table><tr><th>التاريخ</th><th>عدد الصور</th><th>رفعها</th><th></th></tr>${rows}</table></div><p id="ph_none" class="note" style="display:none;margin:12px 0 0">لا توجد صور في هذا التاريخ</p><div id="ph_pg"></div>`:`<p class="note" style="margin:12px 0 0">لا توجد صور بعد</p>`}</div>
 <div class="lt-hd" id="lt_top"><span class="lt-ic">✉️</span><div class="tt"><b>الخطابات وردودها</b><small id="lt_cnt">${lts.length} خطاب</small></div>${fBtn(SC=="h"?"hse_letters":"letters","مجلد الخطابات")}</div>
@@ -1667,7 +1700,7 @@ async function wipeAll(){
  const run=async(f)=>{try{const j=await f();if(!j||j.ok===false)fail++}catch(e){fail++}n++;const t=document.getElementById("wp_t"),b=document.getElementById("wp_b");if(t)t.textContent=(LANG=="ar"?"جاري الحذف من Google Drive… (":"Deleting from Google Drive… (")+n+" / "+jobs.length+")";if(b)b.style.width=(n/Math.max(1,jobs.length)*100)+"%"};
  reqs.forEach(r=>{const fid=folderId(D.drives&&D.drives[dvK(r.form)]);if(!fid)return;const d=r.form=="apr"?dirR(r):"";jobs.push(()=>d?cCall({action:"rmdir",folder:fid,dir:d}):cCall({action:"delete",folder:fid,name:r.no+".xlsx",sub:r.no}))});
  PH.forEach(([k,g])=>{const fid=folderId(D.drives&&D.drives[k]),gids=g.flatMap(p=>fl(p.files));for(let i=0;i<gids.length;i+=40){const c=gids.slice(i,i+40);jobs.push(()=>cCall({action:"trash",ids:c}))}if(fid)[...new Set(g.map(p=>p.date).filter(Boolean))].forEach(d=>jobs.push(()=>cCall({action:"rmsub",folder:fid,sub:d})))});
- LT.forEach(([k,g])=>{const fid=folderId(D.drives&&D.drives[k]);const gids=g.flatMap(l=>fl(l.files).concat((l.replies||[]).flatMap(r=>fl(r.files))));for(let i=0;i<gids.length;i+=40){const c=gids.slice(i,i+40);jobs.push(()=>cCall({action:"trash",ids:c}))}if(fid)g.forEach(l=>{if(l.code)jobs.push(()=>cCall({action:"rmsub",folder:fid,sub:l.code}))})});
+ LT.forEach(([k,g])=>{const fid=folderId(D.drives&&D.drives[k]);const gids=g.flatMap(l=>fl(l.files).concat((l.replies||[]).flatMap(r=>fl(r.files))));for(let i=0;i<gids.length;i+=40){const c=gids.slice(i,i+40);jobs.push(()=>cCall({action:"trash",ids:c}))}if(fid)g.forEach(l=>{if(l.code)jobs.push(()=>cCall({action:"rmsub",folder:fid,sub:ltrDir(l)}))})});
  {const fid=folderId(D.drives&&D.drives.ipcs);if(fid)IP.forEach(x=>{if(x.code)jobs.push(()=>cCall({action:"rmsub",folder:fid,sub:x.code}))})}
  mOvl(`<div class="mh"><div><b>حذف الملفات من Google Drive</b><small>لا تغلق الصفحة حتى ينتهي الحذف</small></div></div><div id="wp_t" class="note">جاري التجهيز…</div><div class="mpb" style="margin-top:8px"><i id="wp_b" style="--c:var(--er);width:0;"></i></div>`,460);
  try{for(const j of jobs)await run(j)}finally{upBusy=false;mClose()}
