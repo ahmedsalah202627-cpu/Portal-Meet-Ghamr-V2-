@@ -1769,4 +1769,50 @@ if(isHr(me)&&view!="hse"&&view!="new"&&view!="open")view="hse";SC=view=="hse"?"h
 try{const ss=JSON.parse(localStorage.getItem("portal_sess")||"null");if(ss){const uu=D.users.find(x=>x.id==ss.id);if(uu){me=uu;impBy=ss.imp&&(D.users.find(x=>x.id==ss.imp)||{}).role=="admin"&&uu.role!="admin"?ss.imp:null;view=ss.view||"list";cur=ss.cur||null;if(view=="open"&&!D.reqs.find(r=>r.id==cur))view="list";if(view=="new"&&!FORMS[cur])view="list"}}}catch(e){}
 window.addEventListener("beforeunload",()=>{if(currentPreviewId){try{navigator.sendBeacon&&navigator.sendBeacon(cUrl(),JSON.stringify({key:cKey(),action:"deletePreview",id:currentPreviewId}))}catch(e){}}});
 go();cInit();
-</script></body></html>
+</script><script>
+/* ===== الأدمن: تعديل كامل للطلبات والردود والمرفقات ===== */
+let admEd=null,admBusy=false;
+const admOk=()=>!!me&&me.role=="admin";
+const admParts=r=>[["files","مرفقات الطلب",r],["resp","رد الاستشاري",r.resp],["cresp","رد المقاول",r.cresp],["closed","إغلاق الاستشاري",r.closed]].filter(p=>p[2]);
+function admFilesUI(k,list){return `<label>المرفقات الحالية (علّم على اللي عايز تمسحه)</label>${(list||[]).map((f,i)=>`<label class="ck"><input type="checkbox" id="ae_del_${k}_${i}"> ${H(f.name)}</label>`).join("")||"<p class='note'>لا توجد مرفقات</p>"}<label>إضافة مرفقات (للاستبدال: علّم القديم وارفع الجديد)</label><input type="file" id="ae_add_${k}" multiple>`}
+function admPage(r){const F=FORMS[r.form];
+ let h=`<div class="card"><b>تعديل الأدمن · ${H(r.no)}</b>${layout(F.f,r.data)}${admFilesUI("files",r.files)}</div>`;
+ admParts(r).slice(1).forEach(([k,t,o])=>{h+=`<div class="card"><b>${t}</b>`;
+  if(k=="resp")h+=`<label>القرار</label><select id="ae_code">${Object.entries(CODES).map(([c,v])=>`<option value="${c}" ${c==o.code?"selected":""}>${v}</option>`).join("")}</select>`;
+  h+=`<label>الملاحظات</label><textarea id="ae_cm_${k}" rows="4">${H(o.comment||"")}</textarea>${k=="closed"?"":admFilesUI(k,o.files)}</div>`});
+ return h+`<div class="bar"><button id="ae_save" onclick="admSave('${r.id}')">حفظ التعديلات</button><button class="g" onclick="admClose()">إلغاء</button></div>`}
+function admFill(r){FORMS[r.form].f.forEach(f=>{const id="f_"+f.k,v=r.data[f.k],g=s=>document.getElementById(id+(s||""));
+ if(f.t=="tb"&&v&&v.length){const b=g().querySelector("tbody");b.innerHTML=v.map(()=>rowH(f)).join("");[...b.rows].forEach((tr,i)=>tr.querySelectorAll(".c").forEach((c,j)=>c.value=v[i][j]??""))}
+ else if((f.t=="tr"||f.t=="nr")&&v){const p=String(v).replace("°C","").split("-");g("a").value=p[0]||"";g("b").value=p[1]||""}
+ else if(f.t=="sgm"){SGMS[id]=(v||[]).map(x=>({...x}));sgmDraw(id)}})}
+function admOpen(){admEd=cur;go();const r=D.reqs.find(x=>x.id==cur);admFill(r);window.scrollTo(0,0)}
+function admClose(){if(admBusy)return;admEd=null;go()}
+async function admSave(id){if(!admOk()||admBusy)return;let r=D.reqs.find(x=>x.id==id);if(!r)return;
+ const F=FORMS[r.form],data=readF(F.f),ce=document.getElementById("ae_code"),code=ce&&ce.value;
+ if(r.form=="apr"&&r.resp&&code!=r.resp.code&&(code=="C"||r.resp.code=="C")){alert("تغيير القرار من/إلى الرفض (C) بيغير الترقيم وفولدرات Drive. استخدم «إلغاء الرد» وبعدين رد من جديد.");return}
+ const plan=admParts(r).filter(p=>p[0]!="closed").map(([k,,o])=>{const old=(k=="files"?r.files:o.files)||[];return{k,drop:old.filter((f,i)=>document.getElementById(`ae_del_${k}_${i}`).checked),add:[...document.getElementById("ae_add_"+k).files]}});
+ const cm={};["resp","cresp","closed"].forEach(k=>{const e=document.getElementById("ae_cm_"+k);if(e)cm[k]=e.value});
+ if(!confirm("حفظ التعديلات على "+r.no+"؟"))return;
+ const btn=document.getElementById("ae_save"),fid=attFid(r),done=[];admBusy=true;btn.disabled=true;btn.textContent="جاري الحفظ...";
+ try{for(const p of plan){p.new=[];for(const f of p.add){
+    if(fid){const j=await upFile(f,{folder:fid,...dOpt({no:r.no,dir:dirR(r)}),name:f.name});done.push(j.id);p.new.push({name:f.name,gid:j.id,size:f.size})}
+    else p.new.push(...await readFilesLocal({files:[f]}))}}
+ }catch(e){if(done.length)await cCall({action:"trash",ids:done}).catch(()=>{});alert("فشل رفع المرفقات، ولم يتم حفظ أي تعديل: "+((e&&e.message)||e));admBusy=false;btn.disabled=false;btn.textContent="حفظ التعديلات";return}
+ r=D.reqs.find(x=>x.id==id);if(!r){admBusy=false;admClose();return}
+ if(r.form=="apr")data.rev=r.data.rev;
+ r.data={...r.data,...data};
+ if(r.resp&&code)r.resp.code=code;
+ for(const k in cm)if(r[k])r[k].comment=cm[k];
+ const gone=[];plan.forEach(p=>{const o=p.k=="files"?r:r[p.k];if(!o)return;const ids=new Set(p.drop.map(f=>f.gid||f.name));gone.push(...p.drop.map(f=>f.gid).filter(Boolean));o.files=[...(o.files||[]).filter(f=>!ids.has(f.gid||f.name)),...p.new]});
+ r.mod=Date.now();save();admBusy=false;admEd=null;go();
+ if(gone.length&&cUrl())await cCall({action:"trash",ids:gone}).catch(()=>alert("اتحفظ التعديل، لكن تعذر مسح الملفات القديمة من Drive"));
+ await gUp(r)}
+const _admPage=pageOpen;pageOpen=function(){const r=D.reqs.find(x=>x.id==cur);
+ if(admOk()&&r&&admEd==r.id)return admPage(r);
+ return (admOk()&&r?`<div class="bar"><button onclick="admOpen()">✎ تعديل الطلب (أدمن)</button></div>`:"")+_admPage()};
+const _admGo=go;go=function(){if(admEd&&view=="open"&&cur==admEd&&document.getElementById("ae_save"))return;if(view!="open"||cur!=admEd)admEd=null;_admGo()};
+const _admAdd=addRow;addRow=function(k){if(!admEd)return _admAdd(k);const r=D.reqs.find(x=>x.id==admEd),f=FORMS[r.form].f.find(x=>x.k==k);document.querySelector("#f_"+k+" tbody").insertAdjacentHTML("beforeend",rowH(f))};
+const _admPull=cPull;cPull=async function(x){if(admEd)return;return _admPull(x)};
+if(view=="open")go();
+</script>
+</body></html>
